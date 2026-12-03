@@ -1307,9 +1307,13 @@ main > .photo-band--hero:first-child > .photo-band__text { padding-top: calc(var
 .enter { animation: none; }
 @keyframes fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  /* a card loop of motion.css ([data-m-loop]) holds its own finished frame */
+  /* a card loop of motion.css ([data-m-loop]) holds its own finished frame. Transitions run only for fades
+     and colours: anything that travels, scales or turns jumps to its end. The element's own durations
+     still apply (an element with none stays instant); delays go, since the new property list no longer
+     lines up with the element's own delay list */
   :not([data-m-loop], [data-m-loop] *), ::before, ::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important;
-                           transition-duration: .001ms !important; scroll-behavior: auto !important; }
+                           transition-property: opacity, color, background-color, border-color, text-decoration-color, box-shadow !important;
+                           transition-delay: 0s !important; scroll-behavior: auto !important; }
 }
 
 /* ---------------------------------------------------------------- helpers */

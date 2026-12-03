@@ -321,11 +321,13 @@ function enterSteps(hero, h1, media) {
     if (media.includes(el) || media.some(m => el.contains(m))) return;
     if (el.matches('.btn-row')) { [...el.children].forEach(take); return; }
     const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
-    if (own || !el.children.length || el.matches(ENTER_LEAF)) out.push(el);
+    // a decorative row (aria-hidden, a table's column heads) is held by the CSS like any other part,
+    // so it enters too, as one block: left out, it would appear at once while the rest still waits
+    if (own || !el.children.length || el.matches(ENTER_LEAF) || el.matches('[aria-hidden="true"]')) out.push(el);
     else [...el.children].forEach(take);
   };
   hero.querySelectorAll(ENTER_TEXT).forEach(take);
-  return out.filter(el => !el.closest('[aria-hidden="true"]') && !out.some(o => o !== el && o.contains(el)))
+  return out.filter(el => !out.some(o => o !== el && o.contains(el)))
     .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
 }
 function enter() {
