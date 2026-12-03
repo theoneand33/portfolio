@@ -17,7 +17,7 @@ const ICON_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.25 3.
 
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-// the ring mark (system.css .mark[data-mark="ring"]): outer radius 10, hole 4.5, extruded and bevelled
+// the ring mark (kit/system.css .mark[data-mark="ring"]): outer radius 10, hole 4.5, extruded and bevelled
 function ringModel() {
   const shape = new THREE.Shape().absarc(0, 0, 10, 0, Math.PI * 2, false);
   shape.holes.push(new THREE.Path().absarc(0, 0, 4.5, 0, Math.PI * 2, true));
@@ -60,7 +60,7 @@ const frag = `
     vec2 inCell = fract(vUv * uCells);
     float mask = texture2D(uGlyphs, vec2((idx + inCell.x) / uCount, inCell.y)).r;
     vec3 col = mix(uInk, uAccent, smoothstep(0.78, 0.95, lum));
-    // full strength here; a page that puts the ring behind text dims the canvas with CSS opacity
+    // full strength here; ascii-bg.css dims the canvas behind the text
     float a = mask * mix(0.45, 1.0, lum);
     gl_FragColor = vec4(col * a, a);
   }`;
@@ -89,15 +89,15 @@ export async function mount(canvas) {
   scene.add(pivot);
 
   const target = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-  const mono = css('--font-mono') || 'monospace';
+  const mono = css('--font-mono');
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     vertexShader: vert, fragmentShader: frag, transparent: true, premultipliedAlpha: true,
     uniforms: {
       uScene: { value: target.texture }, uGlyphs: { value: await glyphAtlas(mono) },
       uCells: { value: new THREE.Vector2() },
       uCount: { value: RAMP.length },
-      uInk: { value: new THREE.Color(css('--ink') || '#e8e7e3') },
-      uAccent: { value: new THREE.Color(css('--accent') || '#7c9cff') },
+      uInk: { value: new THREE.Color(css('--ink')) },
+      uAccent: { value: new THREE.Color(css('--accent')) },
     },
   }));
   const post = new THREE.Scene();
@@ -126,7 +126,7 @@ export async function mount(canvas) {
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
     renderer.render(post, postCam);
-    // the page fades the canvas in on this class, so the ring never appears in one frame
+    // ascii-bg.css fades the canvas in on this class
     canvas.classList.add('is-drawn');
   }
 
@@ -147,7 +147,7 @@ export async function mount(canvas) {
   if (still) return;
   renderer.setAnimationLoop(tick);
 
-  // it turns for longer than 5 s, so it gets the system's pause disc (WCAG 2.2.2; system.css .loop-pause)
+  // it turns for longer than 5 s, so it gets the kit's pause disc (WCAG 2.2.2; kit/system.css .loop-pause)
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'loop-pause ascii-bg__pause';

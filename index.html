@@ -19,12 +19,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/system.css">
-<link rel="stylesheet" href="assets/ui/cards.css">
-<link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-<link rel="stylesheet" href="assets/layout/layout.css">
-<link rel="stylesheet" href="assets/icons/icon.css">
+<link rel="stylesheet" href="kit/system.css">
+<link rel="stylesheet" href="kit/ui/cards.css">
+<link rel="stylesheet" href="kit/motion/motion.css">
+<link rel="stylesheet" href="kit/layout/layout.css">
+<link rel="stylesheet" href="assets/ascii-bg/ascii-bg.css">
 <style>
 :root {
   /* dark only: there is no light palette */
@@ -43,18 +42,7 @@
 }
 </style>
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script src="assets/backgrounds/backgrounds.js"></script>
-<!-- page CSS -->
 <style>
-  /* the turning ASCII ring (assets/ascii-bg) behind everything; the opaque header still covers it */
-  .ascii-bg { position: fixed; inset: 0; z-index: -1; width: 100vw; height: 100vh; pointer-events: none; opacity: 0;
-              transition: opacity 800ms cubic-bezier(0.23, 1, 0.32, 1); }
-  /* ascii-bg.js sets is-drawn after its first frame: the ring fades in rather than appearing in one frame */
-  .ascii-bg.is-drawn { opacity: 0.32; }
-  /* on a wide screen it takes the right 60%, so the ring turns beside the words, not under them */
-  @media (min-width: 1024px) { .ascii-bg { left: auto; width: 60vw; } }
-  /* the ring's pause disc (WCAG 2.2.2), pinned to the viewport like the ring itself */
-  .ascii-bg__pause { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40; }
   /* the project index on the first screen */
   .intro h1 { max-width: 24ch; }
   .index-head, .index a { display: grid; grid-template-columns: 40px minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3fr) 48px; gap: var(--s-5); align-items: baseline; }
@@ -91,15 +79,14 @@
   @media (max-width: 1023px) { .shots3 > :not(:first-child) { display: none; } .shots3 > :first-child { grid-column: 1 / -1; min-height: 160px; } }
   @media (max-width: 639px) { .work__visual { min-height: 220px; } .work__meta { grid-template-columns: 1fr 1fr; } }
 
-  /* other projects */
-  #other .panel { --p-h: 290px; }
-  #other .panel > .frame__img { object-position: left top; }
   /* Ripple: frames from its demo video, on the video's own blue */
   .ripple-shots { margin-top: var(--s-7); align-items: stretch; }
   .ripple-shots .frame { --ratio: auto; height: 100%; background: #24467d; }
   .ripple-shots .frame__img { object-fit: contain; object-position: center; }
   .ripple-shots__side { display: grid; grid-template-rows: 1fr 1fr; gap: 24px; }
   @media (max-width: 1023px) { .ripple-shots__side { display: none; } .ripple-shots > .frame { grid-column: 1 / -1; min-height: 200px; } }
+
+  /* other projects */
   #other .card--wide .panel { --p-h: 380px; }
   #other .card--wide .panel > .frame__img { object-position: left 80%; }
   .other-rows { margin-top: var(--s-6); }
@@ -110,18 +97,11 @@
     #other .other-rows > li > * { grid-column: 1; grid-row: auto; justify-self: start; text-align: left; }
     .other-rows .rows__value { color: var(--muted); white-space: nowrap; }
   }
-  .card .tags { font: 400 13px/1.4 var(--font-mono); color: var(--muted); margin-top: var(--s-2); }
 
   /* about */
   .closing .langs { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); list-style: none; margin: var(--s-5) 0; padding: 0; }
   .closing .langs li { display: inline-flex; align-items: center; gap: var(--s-2); }
   .langs img { width: 20px; height: 20px; }
-
-
-
-  @media (max-width: 639px) {
-    #other .panel { --p-h: 140px; }
-  }
 </style>
 </head>
 <body>
@@ -293,9 +273,8 @@
 </footer>
 
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
-<script type="module" src="assets/system.js"></script>
-<script type="module" src="assets/motion/motion.js"></script>
-<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="kit/system.js"></script>
+<script type="module" src="kit/motion/motion.js"></script>
 <!-- module scripts run in document order, each after its static imports are in: the ring is imported
      dynamically so no script on the page ever waits for three.js from the CDN (motion.js must start the
      hero's entrance before the 700ms mark in the head) -->
