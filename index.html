@@ -11,7 +11,8 @@
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#dfdedb">
+<meta name="theme-color" content="#0d0d0c">
+<meta name="color-scheme" content="dark">
 <!-- <link rel="canonical" href="https://[domain to come]/"> -->
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
@@ -26,10 +27,12 @@
 <link rel="stylesheet" href="assets/icons/icon.css">
 <style>
 :root {
-  --p-bg: #dfdedb; --p-surface: #d3d2ce; --p-ink: #26251e; --p-muted: #5a5850;
-  --p-accent: #2456d6; --p-accent-ink: #ffffff; --p-action: #2456d6; --p-action-ink: #ffffff;
-  --p-inv-bg: #26251e; --p-inv-surface: #313029; --p-inv-ink: #dfdedb; --p-inv-muted: #9e9d99;
-  --p-inv-accent: #dfdedb; --p-inv-accent-ink: #26251e; --p-inv-action: #dfdedb; --p-inv-action-ink: #26251e;
+  /* dark only: there is no light palette */
+  color-scheme: dark;
+  --p-bg: #0d0d0c; --p-surface: #181816; --p-ink: #e8e7e3; --p-muted: #9a9890;
+  --p-accent: #7c9cff; --p-accent-ink: #0d0d0c; --p-action: #7c9cff; --p-action-ink: #0d0d0c;
+  --p-inv-bg: #1c1c1a; --p-inv-surface: #262623; --p-inv-ink: #e8e7e3; --p-inv-muted: #a3a29c;
+  --p-inv-accent: #e8e7e3; --p-inv-accent-ink: #1c1c1a; --p-inv-action: #e8e7e3; --p-inv-action-ink: #1c1c1a;
   --font-display: "Epilogue", system-ui, sans-serif;
   --font-text: "Epilogue", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -43,6 +46,10 @@
 <script src="assets/backgrounds/backgrounds.js"></script>
 <!-- page CSS -->
 <style>
+  /* the turning ASCII ring (assets/ascii-bg) behind everything; the opaque header still covers it */
+  .ascii-bg { position: fixed; inset: 0; z-index: -1; width: 100vw; height: 100vh; pointer-events: none; opacity: 0.32; }
+  /* on a wide screen it takes the right 60%, so the ring turns beside the words, not under them */
+  @media (min-width: 1024px) { .ascii-bg { left: auto; width: 60vw; } }
   /* the project index on the first screen */
   .intro h1 { max-width: 24ch; }
   .index-head, .index a { display: grid; grid-template-columns: 40px minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3fr) 48px; gap: var(--s-5); align-items: baseline; }
@@ -116,6 +123,7 @@
 </style>
 </head>
 <body>
+<canvas class="ascii-bg" aria-hidden="true"></canvas>
 <!-- portfolio for theoneand33: an index first, one case study per screen, smaller projects, about.
      Kit look kept (palette stone-blueprint, Epilogue + JetBrains Mono, radius sharp, ring mark, tonal buttons);
      no sales parts (no filled call-to-action, no statement band), on the owner's request. -->
@@ -282,6 +290,11 @@
   </div>
 </footer>
 
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
+<script type="module">
+  import { mount } from "./assets/ascii-bg/ascii-bg.js";
+  mount(document.querySelector(".ascii-bg"));
+</script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
