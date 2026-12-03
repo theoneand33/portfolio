@@ -22,6 +22,7 @@
   - loops: [data-m-loop] marks a panel (or any box) whose CSS keyframe loops the page wrote itself;
     they pause off screen, restart when the pointer enters the card around them, and get the
     system's pause button (one per panel, shared with ui.js). ui.js restarts its own fragments.
+  - pictures: a lazy picture still loading fades in over 200ms once loaded (motion.css .m-img-wait).
   - switches: a click on .m-switch flips aria-checked unless a handler before it called
     preventDefault().
   Under prefers-reduced-motion: no entrance, no indicator travel, no tick, no loops, no restart.
@@ -390,6 +391,23 @@ function enter() {
   setTimeout(finish, 2400);   // whatever stalls (a hidden tab), the hero stands after 2.4 s
 }
 
+/* ---------------------------------------------------------------- lazy pictures fade in */
+// a lazy picture that has not loaded yet waits at opacity 0 (motion.css .m-img-wait) and fades in over
+// 200ms once it has, instead of appearing in one frame. One already loaded is left alone; a headless
+// shot sees every picture as written
+const IMG = 'img.frame__img[loading=lazy], .tile__media > img[loading=lazy], .m-zoom img[loading=lazy]';
+function images() {
+  if (shot()) return;
+  document.querySelectorAll(IMG).forEach(img => {
+    if (img.complete || img.dataset.mImg) return;
+    img.dataset.mImg = '1';
+    img.classList.add('m-img-wait');
+    const show = () => img.classList.remove('m-img-wait');
+    img.addEventListener('load', show, { once: true });
+    img.addEventListener('error', show, { once: true });
+  });
+}
+
 /* ---------------------------------------------------------------- start */
 export function init() {
   if (html.dataset.motion === 'off') { html.classList.add('m-enter-done'); return; }
@@ -399,6 +417,7 @@ export function init() {
   try { tabs(); } catch (e) { console.warn('motion.js: tabs', e); }
   try { counts(); } catch (e) { console.warn('motion.js: counts', e); }
   try { loops(); } catch (e) { console.warn('motion.js: loops', e); }
+  try { images(); } catch (e) { console.warn('motion.js: images', e); }
 }
 /** call again after the page adds markup (a tab list, a stat, a loop) */
 export const refresh = init;

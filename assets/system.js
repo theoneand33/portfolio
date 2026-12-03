@@ -75,12 +75,31 @@ function nav() {
   const toggle = nav.querySelector('.nav__toggle');
   const bars = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const cross = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  // both icons stay in the button and aria-expanded picks one, so motion.css can crossfade them
+  if (toggle) toggle.innerHTML = bars.replace('<svg', '<svg class="nav__icon nav__icon--bars"') + cross.replace('<svg', '<svg class="nav__icon nav__icon--cross"');
+  const sheet = [nav.querySelector('.nav__links'), nav.querySelector('.nav__actions')].filter(Boolean);
+  let closing = 0;
+  // is-open stays on while the sheet runs its exit, so a closing sheet counts as closed
+  const isOpen = () => nav.classList.contains('is-open') && !nav.classList.contains('is-closing');
   const setOpen = open => {
-    nav.classList.toggle('is-open', open);
-    document.body.classList.toggle('nav-locked', open);
-    if (toggle) { toggle.setAttribute('aria-expanded', String(open)); toggle.innerHTML = open ? cross : bars; }
+    const run = ++closing;
+    toggle?.setAttribute('aria-expanded', String(open));
+    nav.classList.remove('is-closing');
+    if (open || !nav.classList.contains('is-open')) {
+      nav.classList.toggle('is-open', open);
+      document.body.classList.toggle('nav-locked', open);
+      return;
+    }
+    // closing keeps the sheet's layout (is-open) while .is-closing runs its exit (motion.css); the sheet
+    // goes once that exit is through. With no exit (desktop, data-motion="off") there is nothing to wait for
+    nav.classList.add('is-closing');
+    Promise.all(sheet.flatMap(el => el.getAnimations()).map(a => a.finished)).finally(() => {
+      if (run !== closing) return;   // reopened meanwhile
+      nav.classList.remove('is-open', 'is-closing');
+      document.body.classList.remove('nav-locked');
+    });
   };
-  toggle?.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
+  toggle?.addEventListener('click', () => setOpen(!isOpen()));
   nav.querySelectorAll('.nav__item').forEach(item => {
     if (!item.querySelector('.nav__menu')) return;
     let btn = item.querySelector('.nav__expand');
@@ -102,13 +121,13 @@ function nav() {
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (nav.classList.contains('is-open')) { setOpen(false); toggle?.focus(); return; }
+    if (isOpen()) { setOpen(false); toggle?.focus(); return; }
     if (nav.contains(document.activeElement)) document.activeElement.blur();
   });
   // a tap on any link in the open sheet closes it (a top-level word, a menu link, an action, an
   // in-page #anchor alike), so the page it leads to is never left under the sheet
   nav.addEventListener('click', e => {
-    if (nav.classList.contains('is-open') && e.target.closest?.('a[href]')) setOpen(false);
+    if (isOpen() && e.target.closest?.('a[href]')) setOpen(false);
   });
   window.matchMedia('(min-width: 1024px)').addEventListener('change', e => { if (e.matches) setOpen(false); });
 }

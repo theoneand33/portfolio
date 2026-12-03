@@ -69,6 +69,8 @@
   .index__name { display: inline-block; transition: transform var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease); }
   @media (hover: hover) and (pointer: fine) { .index a:hover .index__name { transform: translateX(4px); color: var(--action); transition-duration: var(--m-in); } }
   .index a:focus-visible .index__name { color: var(--action); }
+  /* a tap shows too: the hover above is pointer-only, so a phone gets the colour step on press */
+  .index a:active .index__name { color: var(--action); transition-duration: var(--m-press); }
   @media (prefers-reduced-motion: reduce) { .index a:hover .index__name { transform: none; } }
   @media (max-width: 1023px) { .index-head, .index a { grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) 48px; } .index__what { display: none; } }
   @media (max-width: 639px) { .index-head, .index a { grid-template-columns: 28px minmax(0, 1fr) 44px; } .index__stack { display: none; } .index-head { margin-top: var(--s-6); } }
