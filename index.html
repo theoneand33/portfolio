@@ -98,10 +98,6 @@
   .ripple-shots .frame__img { object-fit: contain; object-position: center; }
   .ripple-shots__side { display: grid; grid-template-rows: 1fr 1fr; gap: 24px; }
   @media (max-width: 1023px) { .ripple-shots__side { display: none; } .ripple-shots > .frame { grid-column: 1 / -1; min-height: 200px; } }
-  #other .panel--shot > .frame__img { object-fit: contain; object-position: left top; }
-  @media (max-width: 639px) { #other .panel--shot > .frame__img { object-fit: cover; } }
-  #other .panel--shot { background: #1c1c1c; }
-  #other .panel--popup { background: #0a0a23; }
   #other .card--wide .panel { --p-h: 380px; }
   #other .card--wide .panel > .frame__img { object-position: left 80%; }
   .other-rows { margin-top: var(--s-6); }
@@ -112,7 +108,6 @@
     #other .other-rows > li > * { grid-column: 1; grid-row: auto; justify-self: start; text-align: left; }
     .other-rows .rows__value { color: var(--muted); white-space: nowrap; }
   }
-  #other .panel--popup > .frame__img { object-fit: contain; object-position: center top; }
   .card .tags { font: 400 13px/1.4 var(--font-mono); color: var(--muted); margin-top: var(--s-2); }
 
   /* about */
@@ -243,16 +238,16 @@
           <h2 id="other-h">Other projects</h2>
         </div>
         <div class="grid">
-          <a class="card card--row card--open span-6" href="https://github.com/theoneand33/extra-lazy.nvim">
+          <div class="card card--row card--open span-6">
             <h3>extra-lazy.nvim</h3>
             <p>Makes Neovim behave like a plain editor: it starts in insert mode and takes Ctrl+S, Ctrl+Z and Ctrl+F.</p>
-            <div class="panel panel--shot"><img class="frame__img" src="assets/img/work/extra-lazy-nvim.webp" alt="Neovim in insert mode with extra-lazy.nvim, showing Ctrl+S, Ctrl+Z and Ctrl+Q hints in the status line" loading="lazy" data-source="client" data-subject="extra-lazy.nvim"></div>
-          </a>
-          <a class="card card--row card--open span-6" href="https://github.com/theoneand33/gamify-freecodecamp">
+            <p class="work__links"><a class="link" href="https://github.com/theoneand33/extra-lazy.nvim">Read the source</a></p>
+          </div>
+          <div class="card card--row card--open span-6">
             <h3>gamify-freecodecamp</h3>
             <p>A Firefox add-on that pays 10 XP per freeCodeCamp challenge, with levels, streaks and badges.</p>
-            <div class="panel panel--popup"><img class="frame__img" src="assets/img/work/gamify-popup.webp" alt="The add-on's popup: level 4, a 9-day streak and 4 of 8 badges" loading="lazy" data-source="client" data-subject="gamify-freecodecamp"></div>
-          </a>
+            <p class="work__links"><a class="link" href="https://addons.mozilla.org/en-US/firefox/addon/gamify-freecodecamp/">Get the add-on</a><a class="link" href="https://github.com/theoneand33/gamify-freecodecamp">Read the source</a></p>
+          </div>
         </div>
       </div>
       <div class="grid">
