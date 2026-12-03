@@ -47,9 +47,14 @@
 <!-- page CSS -->
 <style>
   /* the turning ASCII ring (assets/ascii-bg) behind everything; the opaque header still covers it */
-  .ascii-bg { position: fixed; inset: 0; z-index: -1; width: 100vw; height: 100vh; pointer-events: none; opacity: 0.32; }
+  .ascii-bg { position: fixed; inset: 0; z-index: -1; width: 100vw; height: 100vh; pointer-events: none; opacity: 0;
+              transition: opacity 800ms cubic-bezier(0.23, 1, 0.32, 1); }
+  /* ascii-bg.js sets is-drawn after its first frame: the ring fades in rather than appearing in one frame */
+  .ascii-bg.is-drawn { opacity: 0.32; }
   /* on a wide screen it takes the right 60%, so the ring turns beside the words, not under them */
   @media (min-width: 1024px) { .ascii-bg { left: auto; width: 60vw; } }
+  /* the ring's pause disc (WCAG 2.2.2), pinned to the viewport like the ring itself */
+  .ascii-bg__pause { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40; }
   /* the project index on the first screen */
   .intro h1 { max-width: 24ch; }
   .index-head, .index a { display: grid; grid-template-columns: 40px minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3fr) 48px; gap: var(--s-5); align-items: baseline; }
@@ -61,10 +66,10 @@
   .index__what, .index__stack { color: var(--muted); }
   .index__y { text-align: right; }
   /* hover: tens of times a visit at most, so only a colour step and a 4px nudge of the name */
-  .index__name { display: inline-block; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms ease; }
-  @media (hover: hover) and (pointer: fine) { .index a:hover .index__name { transform: translateX(4px); color: var(--action); } }
+  .index__name { display: inline-block; transition: transform var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease); }
+  @media (hover: hover) and (pointer: fine) { .index a:hover .index__name { transform: translateX(4px); color: var(--action); transition-duration: var(--m-in); } }
   .index a:focus-visible .index__name { color: var(--action); }
-  @media (prefers-reduced-motion: reduce) { .index__name { transition: color 160ms ease; } .index a:hover .index__name { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .index a:hover .index__name { transform: none; } }
   @media (max-width: 1023px) { .index-head, .index a { grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) 48px; } .index__what { display: none; } }
   @media (max-width: 639px) { .index-head, .index a { grid-template-columns: 28px minmax(0, 1fr) 44px; } .index__stack { display: none; } .index-head { margin-top: var(--s-6); } }
 
@@ -291,12 +296,14 @@
 </footer>
 
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
-<script type="module">
-  import { mount } from "./assets/ascii-bg/ascii-bg.js";
-  mount(document.querySelector(".ascii-bg"));
-</script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
+<!-- module scripts run in document order, each after its static imports are in: the ring is imported
+     dynamically so no script on the page ever waits for three.js from the CDN (motion.js must start the
+     hero's entrance before the 700ms mark in the head) -->
+<script type="module">
+  import("./assets/ascii-bg/ascii-bg.js").then(({ mount }) => mount(document.querySelector(".ascii-bg")));
+</script>
 </body>
 </html>
