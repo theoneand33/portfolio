@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>theoneand33: portfolio</title>
-<meta name="description" content="Projects by theoneand33: Ripple and Stremflix-rs in Rust, webtris, a news aggregator, and smaller plugins, add-ons and mods.">
+<meta name="description" content="Projects by theoneand33: Stremflix-rs, Ripple and Skyplane in Rust, webtris, a news aggregator, and smaller plugins, add-ons and mods.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="theoneand33: portfolio">
-<meta property="og:description" content="Ripple, Stremflix-rs, webtris and five more projects, with screenshots and source links.">
+<meta property="og:description" content="Stremflix-rs, Ripple, Skyplane, webtris and five more projects, with screenshots and source links.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -53,6 +53,7 @@
   .index__name { font-size: var(--t-card); font-weight: 500; }
   .index__what, .index__stack { color: var(--muted); }
   .index__y { text-align: right; }
+  .stars { margin-left: var(--s-3); font-size: var(--t-label); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
   /* hover: tens of times a visit at most, so only a colour step and a 4px nudge of the name */
   .index__name { display: inline-block; transition: transform var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease); }
   @media (hover: hover) and (pointer: fine) { .index a:hover .index__name { transform: translateX(4px); color: var(--action); transition-duration: var(--m-in); } }
@@ -66,6 +67,7 @@
   /* one case study per screen: name and line left, notes and facts right, the work under them */
   .work__n { font: 400 13px/1 var(--font-mono); color: var(--muted); margin-bottom: var(--s-4); }
   .work__line { font-size: var(--t-lead); line-height: 1.4; margin-top: var(--s-3); color: var(--ink); }
+  .work__stars { margin-top: var(--s-4); font-variant-numeric: tabular-nums; }
   .work__meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); margin: var(--s-5) 0; }
   .work__meta dt { font-size: var(--t-label); font-weight: 500; color: var(--muted); }
   .work__meta dd { margin: 4px 0 0; }
@@ -73,18 +75,18 @@
   .work__visual { margin-top: var(--s-7); }
   .work__visual.frame { --ratio: auto; }
   .work__visual .frame__img { object-position: left top; }
-  .shots3 { margin-top: var(--s-7); align-items: stretch; }
-  .shots3 .frame { --ratio: auto; height: 100%; }
-  .shots3 .frame__img { object-position: left top; }
-  @media (max-width: 1023px) { .shots3 > :not(:first-child) { display: none; } .shots3 > :first-child { grid-column: 1 / -1; min-height: 160px; } }
   @media (max-width: 639px) { .work__visual { min-height: 220px; } .work__meta { grid-template-columns: 1fr 1fr; } }
 
-  /* Ripple: frames from its demo video, on the video's own blue */
-  .ripple-shots { margin-top: var(--s-7); align-items: stretch; }
-  .ripple-shots .frame { --ratio: auto; height: 100%; background: #24467d; }
-  .ripple-shots .frame__img { object-fit: contain; object-position: center; }
-  .ripple-shots__side { display: grid; grid-template-rows: 1fr 1fr; gap: 24px; }
-  @media (max-width: 1023px) { .ripple-shots__side { display: none; } .ripple-shots > .frame { grid-column: 1 / -1; min-height: 200px; } }
+  /* one large shot and two small ones. By default each shows whole, on --shot-bg (the picture's own ground);
+     --cover fills the boxes, for screens that can lose an edge */
+  .lead-shots { margin-top: var(--s-7); align-items: stretch; }
+  .lead-shots .frame { --ratio: auto; height: 100%; background: var(--shot-bg); }
+  .lead-shots .frame__img { object-fit: contain; object-position: center; }
+  .lead-shots--cover .frame__img { object-fit: cover; object-position: center top; }
+  .lead-shots__side { display: grid; grid-template-rows: 1fr 1fr; gap: 24px; }
+  @media (max-width: 1023px) { .lead-shots__side { display: none; } .lead-shots > .frame { grid-column: 1 / -1; }
+    /* on the block, over the kit's .fill { min-height: 0 }, so the section grows to hold it */
+    main > .section > .wrap > .lead-shots { min-height: 200px; } }
 
   /* other projects */
   #other .card--wide .panel { --p-h: 380px; }
@@ -115,7 +117,7 @@
     <a class="skip-link" href="#top">Skip to content</a>
     <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>theoneand33</a>
     <nav class="nav__links" aria-label="Main">
-      <div class="nav__item"><a class="nav__link" href="#ripple">Work</a></div>
+      <div class="nav__item"><a class="nav__link" href="#stremflix">Work</a></div>
       <div class="nav__item"><a class="nav__link" href="#other">Other</a></div>
       <div class="nav__item"><a class="nav__link" href="#contact">About</a></div>
     </nav>
@@ -135,31 +137,52 @@
       <h1 id="hero-h">I'm theoneand33. I build desktop apps in Rust, small plugins and websites.</h1>
       <div class="index-head" aria-hidden="true"><span>No.</span><span>Project</span><span class="index__what">What it is</span><span class="index__stack">Stack</span><span class="index__y">Year</span></div>
       <ol class="index" aria-label="Projects">
-        <li><a href="#ripple"><span class="index__n">01</span><span><span class="index__name">Ripple</span></span><span class="index__what">Dynamic Island for every desktop</span><span class="index__stack">Rust</span><span class="index__y">2026</span></a></li>
-        <li><a href="#stremflix"><span class="index__n">02</span><span><span class="index__name">Stremflix-rs</span></span><span class="index__what">Desktop client for Stremio addons</span><span class="index__stack">Rust, egui</span><span class="index__y">2026</span></a></li>
-        <li><a href="#webtris"><span class="index__n">03</span><span><span class="index__name">webtris</span></span><span class="index__what">Falling blocks with a bot to beat</span><span class="index__stack">JavaScript</span><span class="index__y">2026</span></a></li>
-        <li><a href="#news"><span class="index__n">04</span><span><span class="index__name">ground-news-clone</span></span><span class="index__what">News from 110 outlets, by story</span><span class="index__stack">React, Node</span><span class="index__y">2026</span></a></li>
-        <li><a href="#other"><span class="index__n">05</span><span><span class="index__name">extra-lazy.nvim</span></span><span class="index__what">Plain-editor mode for LazyVim</span><span class="index__stack">Lua</span><span class="index__y">2026</span></a></li>
-        <li><a href="#other"><span class="index__n">06</span><span><span class="index__name">gamify-freecodecamp</span></span><span class="index__what">XP and streaks for freeCodeCamp</span><span class="index__stack">JavaScript</span><span class="index__y">2026</span></a></li>
-        <li><a href="#other"><span class="index__n">07</span><span><span class="index__name">close-on-right-click-mod</span></span><span class="index__what">Right-click closes Minecraft menus</span><span class="index__stack">Java</span><span class="index__y">2026</span></a></li>
-        <li><a href="#other"><span class="index__n">08</span><span><span class="index__name">Superfun games</span></span><span class="index__what">Flash games through Ruffle</span><span class="index__stack">JavaScript</span><span class="index__y">2025</span></a></li>
+        <li><a href="#stremflix"><span class="index__n">01</span><span><span class="index__name">Stremflix-rs</span><span class="stars"><span aria-hidden="true">★</span> <span data-stars="theoneand33/stremflix-rs">118</span><span class="sr-only"> stars on GitHub</span></span></span><span class="index__what">Desktop client for Stremio addons</span><span class="index__stack">Rust, egui</span><span class="index__y">2026</span></a></li>
+        <li><a href="#ripple"><span class="index__n">02</span><span><span class="index__name">Ripple</span></span><span class="index__what">Dynamic Island for every desktop</span><span class="index__stack">Rust</span><span class="index__y">2026</span></a></li>
+        <li><a href="#skyplane"><span class="index__n">03</span><span><span class="index__name">Skyplane</span></span><span class="index__what">Desktop assistant you talk to</span><span class="index__stack">Rust</span><span class="index__y">2026</span></a></li>
+        <li><a href="#webtris"><span class="index__n">04</span><span><span class="index__name">webtris</span></span><span class="index__what">Falling blocks with a bot to beat</span><span class="index__stack">JavaScript</span><span class="index__y">2026</span></a></li>
+        <li><a href="#news"><span class="index__n">05</span><span><span class="index__name">ground-news-clone</span></span><span class="index__what">News from 110 outlets, by story</span><span class="index__stack">React, Node</span><span class="index__y">2026</span></a></li>
+        <li><a href="#other"><span class="index__n">06</span><span><span class="index__name">extra-lazy.nvim</span></span><span class="index__what">Plain-editor mode for LazyVim</span><span class="index__stack">Lua</span><span class="index__y">2026</span></a></li>
+        <li><a href="#other"><span class="index__n">07</span><span><span class="index__name">gamify-freecodecamp</span></span><span class="index__what">XP and streaks for freeCodeCamp</span><span class="index__stack">JavaScript</span><span class="index__y">2026</span></a></li>
+        <li><a href="#other"><span class="index__n">08</span><span><span class="index__name">close-on-right-click-mod</span></span><span class="index__what">Right-click closes Minecraft menus</span><span class="index__stack">Java</span><span class="index__y">2026</span></a></li>
+        <li><a href="#other"><span class="index__n">09</span><span><span class="index__name">Superfun games</span></span><span class="index__what">Flash games through Ruffle</span><span class="index__stack">JavaScript</span><span class="index__y">2025</span></a></li>
       </ol>
     </div></div>
+  </section>
+
+  <section class="section" id="stremflix" aria-labelledby="stremflix-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5"><p class="work__n">01</p><h2 id="stremflix-h">Stremflix-rs</h2><p class="work__line">A desktop client for Stremio addons.</p><p class="work__stars"><a class="link" href="https://github.com/theoneand33/stremflix-rs/stargazers"><span><span aria-hidden="true">★</span> <span data-stars="theoneand33/stremflix-rs">118</span> stars on GitHub</span></a></p></div>
+        <div class="span-6 start-7">
+          <p>You add addons by manifest URL, then browse their catalogues and play HTTP or torrent streams through libmpv. Watch progress goes into SQLite. When main changes, a nightly build goes out within 3 hours.</p>
+          <dl class="work__meta"><div><dt>Year</dt><dd>2026</dd></div><div><dt>Stack</dt><dd>Rust, egui, libmpv</dd></div><div><dt>Runs on</dt><dd>Linux, macOS, Windows</dd></div></dl>
+          <p class="work__links"><a class="link" href="https://theoneand33.github.io/stremflix-rs-website/">Visit the website</a><a class="link" href="https://github.com/theoneand33/stremflix-rs">Read the source</a></p>
+        </div>
+      </div>
+      <div class="grid lead-shots lead-shots--cover fill">
+        <div class="frame frame--photo span-8"><img class="frame__img" src="assets/img/work/stremflix-home.webp" alt="Stremflix-rs home screen: a Big Buck Bunny banner with a play button over a row of Blender open movie posters" loading="lazy" data-source="client" data-subject="Stremflix-rs home"></div>
+        <div class="lead-shots__side span-4">
+          <div class="frame frame--photo"><img class="frame__img" src="assets/img/work/stremflix-player.webp" alt="Stremflix-rs playing Tears of Steel, with seek bar, subtitle and cast buttons" loading="lazy" data-source="client" data-subject="Stremflix-rs player"></div>
+          <div class="frame frame--photo"><img class="frame__img" src="assets/img/work/stremflix-search.webp" alt="Stremflix-rs search results showing five Blender open movies" loading="lazy" data-source="client" data-subject="Stremflix-rs search"></div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="section" id="ripple" aria-labelledby="ripple-h">
     <div class="wrap">
       <div class="grid grid--top">
-        <div class="span-5"><p class="work__n">01</p><h2 id="ripple-h">Ripple</h2><p class="work__line">A Dynamic Island for Windows, macOS and Linux.</p></div>
+        <div class="span-5"><p class="work__n">02</p><h2 id="ripple-h">Ripple</h2><p class="work__line">A Dynamic Island for Windows, macOS and Linux.</p></div>
         <div class="span-6 start-7">
           <p>Ripple sits at the top of the screen as a small pill. Point at it and it opens into notifications, the song that's playing, the weather, a calendar, a colour picker and an AI assistant. On a MacBook it moves into the notch.</p>
           <dl class="work__meta"><div><dt>Year</dt><dd>2026</dd></div><div><dt>Stack</dt><dd>Rust, Rune</dd></div><div><dt>Version</dt><dd>0.9.3</dd></div></dl>
           <p class="work__links"><a class="link" href="https://github.com/theoneand33/Ripple">Read the source</a></p>
         </div>
       </div>
-      <div class="grid ripple-shots fill">
+      <div class="grid lead-shots fill" style="--shot-bg: #24467d">
         <div class="frame frame--photo span-8"><img class="frame__img" src="assets/img/work/ripple-overview.webp" alt="Ripple open on its overview: clock, water tracker, day progress, music player and battery" loading="lazy" data-source="client" data-subject="Ripple overview"></div>
-        <div class="ripple-shots__side span-4">
+        <div class="lead-shots__side span-4">
           <div class="frame frame--photo"><img class="frame__img" src="assets/img/work/ripple-calendar.webp" alt="Ripple's calendar tab with the day's events" loading="lazy" data-source="client" data-subject="Ripple calendar"></div>
           <div class="frame frame--photo"><img class="frame__img" src="assets/img/work/ripple-picker.webp" alt="Ripple's colour picker showing a colour as HEX, RGB, HSL and OKLCH" loading="lazy" data-source="client" data-subject="Ripple colour picker"></div>
         </div>
@@ -167,20 +190,22 @@
     </div>
   </section>
 
-  <section class="section" id="stremflix" aria-labelledby="stremflix-h">
+  <section class="section" id="skyplane" aria-labelledby="skyplane-h">
     <div class="wrap">
       <div class="grid grid--top">
-        <div class="span-5"><p class="work__n">02</p><h2 id="stremflix-h">Stremflix-rs</h2><p class="work__line">A desktop client for Stremio addons.</p></div>
+        <div class="span-5"><p class="work__n">03</p><h2 id="skyplane-h">Skyplane</h2><p class="work__line">A desktop assistant you talk to or type at.</p></div>
         <div class="span-6 start-7">
-          <p>You add addons by manifest URL, then browse their catalogues and play HTTP or torrent streams through libmpv. Watch progress goes into SQLite. When main changes, a nightly build goes out within 3 hours.</p>
-          <dl class="work__meta"><div><dt>Year</dt><dd>2026</dd></div><div><dt>Stack</dt><dd>Rust, egui, libmpv</dd></div><div><dt>Runs on</dt><dd>Linux, macOS, Windows</dd></div></dl>
-          <p class="work__links"><a class="link" href="https://theoneand33.github.io/stremflix-rs-website/">Visit the website</a><a class="link" href="https://github.com/theoneand33/stremflix-rs">Read the source</a></p>
+          <p>Tell it what to do and it moves, clicks and types on your computer, using the Claude or ChatGPT subscription you already have. Speech is recognised on your own machine by default, and it asks before it sends or deletes anything. It began as a Rust port of <a href="https://github.com/zqkra/cloudglide">Cloudglide</a> by zqkra.</p>
+          <dl class="work__meta"><div><dt>Year</dt><dd>2026</dd></div><div><dt>Stack</dt><dd>Rust, Rune</dd></div><div><dt>Runs on</dt><dd>Linux, macOS, Windows</dd></div></dl>
+          <p class="work__links"><a class="link" href="https://github.com/theoneand33/Skyplane">Read the source</a></p>
         </div>
       </div>
-      <div class="grid shots3 fill">
-        <div class="frame frame--photo span-4"><img class="frame__img" src="assets/img/work/stremflix-rs-website-hero-home.webp" alt="Stremflix-rs home screen with Big Buck Bunny and a row of Blender open movie posters" loading="lazy" data-source="client" data-subject="Stremflix-rs home"></div>
-        <div class="frame frame--photo span-4"><img class="frame__img" src="assets/img/work/stremflix-rs-website-shot-player.webp" alt="Stremflix-rs playing a film in its libmpv player" loading="lazy" data-source="client" data-subject="Stremflix-rs player"></div>
-        <div class="frame frame--photo span-4"><img class="frame__img" src="assets/img/work/stremflix-rs-website-shot-search.webp" alt="Stremflix-rs search results across installed addons" loading="lazy" data-source="client" data-subject="Stremflix-rs search"></div>
+      <div class="grid lead-shots fill" style="--shot-bg: #9bc3e5">
+        <div class="frame frame--photo span-8"><img class="frame__img" src="assets/img/work/skyplane-calendar.webp" alt="Skyplane's bar under a calendar, hearing the request to move dinner with Sam to Friday" loading="lazy" data-source="client" data-subject="Skyplane at work"></div>
+        <div class="lead-shots__side span-4">
+          <div class="frame frame--photo"><img class="frame__img" src="assets/img/work/skyplane-confirm.webp" alt="Skyplane asking to confirm before it sends a mail reply" loading="lazy" data-source="client" data-subject="Skyplane confirmation"></div>
+          <div class="frame frame--photo"><img class="frame__img" src="assets/img/work/skyplane-agents.webp" alt="Skyplane's agent settings listing ChatGPT, Claude, OpenCode and Antigravity" loading="lazy" data-source="client" data-subject="Skyplane agent settings"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -188,7 +213,7 @@
   <section class="section" id="webtris" aria-labelledby="webtris-h">
     <div class="wrap">
       <div class="grid grid--top">
-        <div class="span-5"><p class="work__n">03</p><h2 id="webtris-h">webtris</h2><p class="work__line">Falling blocks in the browser, with a bot to play against.</p></div>
+        <div class="span-5"><p class="work__n">04</p><h2 id="webtris-h">webtris</h2><p class="work__line">Falling blocks in the browser, with a bot to play against.</p></div>
         <div class="span-6 start-7">
           <p>Plain JavaScript and canvas, with no build step and no dependencies. It has sprint, blitz, marathon and zen modes, a versus mode against a bot, and sound effects made with Web Audio oscillators.</p>
           <dl class="work__meta"><div><dt>Year</dt><dd>2026</dd></div><div><dt>Stack</dt><dd>JavaScript, Canvas</dd></div><div><dt>Runs on</dt><dd>Any browser</dd></div></dl>
@@ -202,7 +227,7 @@
   <section class="section" id="news" aria-labelledby="news-h">
     <div class="wrap">
       <div class="grid grid--top">
-        <div class="span-5"><p class="work__n">04</p><h2 id="news-h">ground-news-clone</h2><p class="work__line">News from 110 outlets, grouped by story.</p></div>
+        <div class="span-5"><p class="work__n">05</p><h2 id="news-h">ground-news-clone</h2><p class="work__line">News from 110 outlets, grouped by story.</p></div>
         <div class="span-6 start-7">
           <p>It groups headlines into stories and counts how many left, centre and right outlets covered each one, so you can see which stories one side skipped. Each outlet's bias label lives in one JSON file.</p>
           <dl class="work__meta"><div><dt>Year</dt><dd>2026</dd></div><div><dt>Stack</dt><dd>React, Vite, Node</dd></div><div><dt>Outlets</dt><dd>110</dd></div></dl>
@@ -275,6 +300,7 @@
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
 <script type="module" src="kit/system.js"></script>
 <script type="module" src="kit/motion/motion.js"></script>
+<script type="module" src="assets/github-stars/github-stars.js"></script>
 <!-- module scripts run in document order, each after its static imports are in: the ring is imported
      dynamically so no script on the page ever waits for three.js from the CDN (motion.js must start the
      hero's entrance before the 700ms mark in the head) -->
