@@ -1,19 +1,13 @@
-// ascii-bg: a 3D model of the site's ring mark, turning slowly behind the page, drawn through an ASCII shader.
+// ascii-bg: a 3D model of the site's ring mark, turning on scroll and hover, drawn through an ASCII shader.
 // The scene renders into a target one texel per character cell; a fullscreen pass then reads each cell's
 // brightness and draws the matching glyph from an atlas baked in the page's mono font.
 import * as THREE from 'three';
+import { scrollSpin } from './scroll-spin.js';
 
 // no horizontal marks (- = _), which join into stripes along a row
 const RAMP = ' .:;+*o#%@';
 const CELL_H = 14;            // CSS px per character row
 const CELL_W = CELL_H * 0.6;  // monospace advance
-const SPIN = 0.18;            // radians per second
-// a slow spin seen through 14px cells looks the same at 30fps as at 120: draw at most 30 times a second
-// (the slack lets a 60Hz display land on every second frame despite timer jitter)
-const FRAME = 1 / 30 - 0.004;
-
-const ICON_PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"/><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"/></svg>';
-const ICON_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.25 3.7v8.6c0 .62.68 1 1.2.66l6.5-4.3c.47-.31.47-1 0-1.32l-6.5-4.3c-.52-.34-1.2.04-1.2.66Z"/></svg>';
 
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -119,9 +113,9 @@ export async function mount(canvas) {
     camera.updateProjectionMatrix();
   }
 
-  function draw(t) {
-    model.rotation.y = t * SPIN;
-    model.rotation.x = Math.sin(t * SPIN * 0.6) * 0.25;
+  function draw(angle, extra = 0) {
+    model.rotation.y = angle + extra;
+    model.rotation.x = Math.sin(angle * 0.6) * 0.25;
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
@@ -130,41 +124,5 @@ export async function mount(canvas) {
     canvas.classList.add('is-drawn');
   }
 
-  // the ring's own clock: it advances only while the loop runs, so a pause resumes where it stopped
-  let t = 0, prev = null, since = Infinity;
-  function tick(ms) {
-    const dt = prev === null ? 0 : Math.min((ms - prev) / 1000, 0.1);
-    prev = ms; t += dt; since += dt;
-    if (since < FRAME) return;
-    since = 0;
-    draw(t);
-  }
-
-  // under reduced motion the ring is drawn once, at rest
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  resize();
-  new ResizeObserver(() => { resize(); draw(still ? 0.9 : t); }).observe(canvas);
-  if (still) return;
-  renderer.setAnimationLoop(tick);
-
-  // it turns for longer than 5 s, so it gets the kit's pause disc (WCAG 2.2.2; kit/system.css .loop-pause)
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'loop-pause ascii-bg__pause';
-  const show = paused => {
-    btn.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
-    btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} animation`);
-    btn.title = btn.getAttribute('aria-label');
-    btn.classList.toggle('is-paused', paused);
-  };
-  btn.addEventListener('click', () => {
-    const paused = !btn.classList.contains('is-paused');
-    renderer.setAnimationLoop(paused ? null : tick);
-    prev = null;
-    show(paused);
-  });
-  show(false);
-  // last in the body: the skip link stays the first stop for the keyboard (the disc is fixed, so it sits
-  // in the same corner wherever it is in the document)
-  document.body.append(btn);
+  scrollSpin({ canvas, camera, model, resize, draw });
 }
